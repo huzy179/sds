@@ -1,0 +1,45 @@
+// file: backend/sds-backend/prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Instructor {
+  id              Int       @id @default(autoincrement())
+  name            String
+  teachingStyle   String
+  avgRating       Float     @default(0)
+  sessions        TrainingSession[]
+}
+
+model Learner {
+  id              Int       @id @default(autoincrement())
+  name            String
+  trainingStage   String 
+  bookings        Booking[]
+}
+
+model TrainingSession {
+  id              Int       @id @default(autoincrement())
+  instructorId    Int
+  instructor      Instructor @relation(fields: [instructorId], references: [id])
+  startTime       DateTime
+  endTime         DateTime
+  maxLearners     Int       @default(3)
+  currentLearners Int       @default(0)
+  status          String    @default("Available")
+  bookings        Booking[]
+}
+
+model Booking {
+  id              Int       @id @default(autoincrement())
+  sessionId       Int
+  session         TrainingSession @relation(fields: [sessionId], references: [id])
+  learnerId       Int
+  learner         Learner   @relation(fields: [learnerId], references: [id])
+  status          String    @default("Confirmed")
+}
